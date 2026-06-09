@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUP CSE LIVE | FIFA World Cup 2026</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.4.12/hls.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&family=Inter:wght@300;400;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header>
+    <div class="header-accent"></div>
+    <div class="brand-stack">
+      <div class="logo">BUP CSE LIVE</div>
+      <div class="sub-logo">BUP CSE &mdash; FIFA World Cup 2026 Stream Console</div>
+    </div>
+    <div class="header-right">
+      <div class="signal-bars">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="live-badge"><span class="live-dot-sm"></span> LIVE</span>
+    </div>
+  </header>
+
+  <div class="main" id="mainLayout">
+
+    <!-- ── SIDEBAR ── -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-title">
+        <span class="sidebar-icon">&lt;/&gt;</span>
+        CHANNELS
+        <span class="ch-count" id="chCountBadge">0</span>
+      </div>
+      <!-- channel items injected by JS -->
+    </div>
+
+    <!-- ── PLAYER ── -->
+    <div class="player-area" id="playerArea">
+      <div class="player-topbar">
+        <div class="player-topbar-left">
+          <span class="topbar-label">NOW PLAYING</span>
+          <span class="now-playing-name" id="nowPlayingName">— SELECT A CHANNEL —</span>
+        </div>
+        <div class="player-topbar-right">
+          <span class="quality-pill" id="qualityStatus">AUTO</span>
+          <div class="live-indicator" id="liveIndicator">
+            <span class="live-dot-sm"></span> ON AIR
+          </div>
+        </div>
+      </div>
+
+      <div class="video-wrapper" id="videoWrapper">
+        <video id="videoPlayer" playsinline></video>
+
+        <!-- Loading -->
+        <div class="status-screen hidden" id="loadingScreen">
+          <div class="loading-stadium">
+            <div class="stadium-ring ring-outer"></div>
+            <div class="stadium-ring ring-mid"></div>
+            <div class="stadium-ring ring-inner"></div>
+            <div class="ball-orbit">
+              <div class="orbit-ball">⚽</div>
+            </div>
+            <div class="loading-center-icon">📡</div>
+          </div>
+          <div class="loading-text-block">
+            <div class="status-msg">CONNECTING<span class="dot-anim"><span>.</span><span>.</span><span>.</span></span></div>
+            <div class="loading-bar-wrap"><div class="loading-bar-fill"></div></div>
+            <div class="status-sub">স্ট্রিম লোড হচ্ছে, একটু অপেক্ষা করুন</div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div class="status-screen hidden" id="errorScreen">
+          <div class="status-icon error-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <circle cx="12" cy="16" r=".5" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="status-msg">Stream unreachable</div>
+          <div class="status-sub">স্ট্রিম লোড হচ্ছে না। অন্য চ্যানেল ট্রাই করুন।</div>
+        </div>
+
+        <!-- Welcome -->
+        <div class="status-screen" id="welcomeScreen">
+          <div class="welcome-glitch" data-text="BUP CSE LIVE">BUP CSE LIVE</div>
+          <div class="welcome-sub-title">World Cup 2026 &bull; Stream Console</div>
+          <div class="welcome-hint">&larr; Select a channel from the sidebar</div>
+          <div class="welcome-particles" id="particles"></div>
+        </div>
+
+        <!-- Controls overlay -->
+        <div class="video-overlay" id="videoOverlay">
+          <div class="controls-bar">
+            <button class="ctrl-btn" id="playPauseBtn" onclick="togglePlay()">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 4l15 8-15 8z" />
+              </svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
+              </svg>
+              <span id="playLabel">Pause</span>
+            </button>
+            <button class="ctrl-btn" id="muteBtn" onclick="toggleMute()" title="Mute / Unmute">
+              <svg id="volumeOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                <path d="M19 5a10 10 0 0 1 0 14" />
+              </svg>
+              <svg id="volumeOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+              <span id="muteLabel">Mute</span>
+            </button>
+            <button class="ctrl-btn" onclick="reloadChannel()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              Reload
+            </button>
+            <div class="quality-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <polyline points="8 21 12 17 16 21" />
+              </svg>
+              <select class="quality-select" id="qualitySelect" onchange="setQuality(this.value)">
+                <option value="auto">AUTO</option>
+                <option value="hd">HD Best</option>
+              </select>
+            </div>
+            <button class="ctrl-btn fullscreen-btn" onclick="toggleFullscreen()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 3 21 3 21 9" />
+                <polyline points="9 21 3 21 3 15" />
+                <line x1="21" y1="3" x2="14" y2="10" />
+                <line x1="3" y1="21" x2="10" y2="14" />
+              </svg>
+              Full Screen
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info bar -->
+      <div class="info-bar" id="infoBar">
+        <div class="info-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <polyline points="8 21 12 17 16 21" />
+          </svg>
+          <span id="infoChName">No channel selected</span>
+        </div>
+        <div class="info-separator"></div>
+        <div class="info-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+          Quality: <strong id="infoQuality">AUTO</strong>
+        </div>
+        <div class="info-item info-fullscreen" onclick="toggleFullscreen()" title="Full Screen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+          Full Screen
+        </div>
+      </div>
+
+    </div><!-- /player-area -->
+  </div><!-- /main -->
+
+  <script src="script.js"></script>
+</body>
+
+</html>
